@@ -1,0 +1,121 @@
+@font-face {
+  font-family: Lucide;
+  src: url("lucide.woff2") format("woff2");
+  font-display: block;
+}
+
+.icon {
+  display: inline-flex;
+  place-content: center;
+  font: normal var(--icon-size, 18px)/1 Lucide;
+  width: 1em;
+  flex: none;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+}
+
+.i-a-large-small::before { content: "\e587"; }
+.i-align-left::before { content: "\e185"; }
+.i-arrow-down::before { content: "\e042"; }
+.i-arrow-down-wide-narrow::before { content: "\e047"; }
+.i-arrow-left::before { content: "\e048"; }
+.i-arrow-right::before { content: "\e049"; }
+.i-arrow-up::before { content: "\e04a"; }
+.i-arrow-up-down::before { content: "\e37d"; }
+.i-arrow-up-right::before { content: "\e04d"; }
+.i-book-marked::before { content: "\e3f1"; }
+.i-book-open::before { content: "\e05f"; }
+.i-book-open-check::before { content: "\e381"; }
+.i-book-open-text::before { content: "\e54a"; }
+.i-book-text::before { content: "\e54b"; }
+.i-bookmark::before { content: "\e060"; }
+.i-bookmark-check::before { content: "\e51f"; }
+.i-calendar::before { content: "\e063"; }
+.i-calendar-days::before { content: "\e2b9"; }
+.i-chart-no-axes-column::before { content: "\e068"; }
+.i-check::before { content: "\e06c"; }
+.i-check-check::before { content: "\e38e"; }
+.i-chevron-down::before { content: "\e06d"; }
+.i-chevron-left::before { content: "\e06e"; }
+.i-chevron-right::before { content: "\e06f"; }
+.i-chevron-up::before { content: "\e070"; }
+.i-circle::before { content: "\e076"; }
+.i-circle-alert::before { content: "\e077"; }
+.i-circle-check::before { content: "\e226"; }
+.i-circle-check-big::before { content: "\e07c"; }
+.i-circle-dashed::before { content: "\e4b0"; }
+.i-circle-dot::before { content: "\e345"; }
+.i-circle-x::before { content: "\e084"; }
+.i-clipboard-check::before { content: "\e219"; }
+.i-clock::before { content: "\e087"; }
+.i-clock-3::before { content: "\e250"; }
+.i-cloud-check::before { content: "\e66e"; }
+.i-cloud-download::before { content: "\e089"; }
+.i-cloud-off::before { content: "\e08d"; }
+.i-cloud-sync::before { content: "\e6e3"; }
+.i-copy::before { content: "\e09e"; }
+.i-database::before { content: "\e0ad"; }
+.i-dot::before { content: "\e44f"; }
+.i-download::before { content: "\e0b2"; }
+.i-ellipsis::before { content: "\e0b6"; }
+.i-expand::before { content: "\e21a"; }
+.i-external-link::before { content: "\e0b9"; }
+.i-eye::before { content: "\e0ba"; }
+.i-eye-off::before { content: "\e0bb"; }
+.i-file-down::before { content: "\e318"; }
+.i-file-text::before { content: "\e0cc"; }
+.i-files::before { content: "\e0cf"; }
+.i-folder::before { content: "\e0d7"; }
+.i-folder-archive::before { content: "\e32d"; }
+.i-folder-open::before { content: "\e247"; }
+.i-funnel::before { content: "\e0dc"; }
+.i-grid-2x2::before { content: "\e4ff"; }
+.i-hard-drive::before { content: "\e0ed"; }
+.i-hash::before { content: "\e0ef"; }
+.i-import::before { content: "\e22f"; }
+.i-inbox::before { content: "\e0f7"; }
+.i-info::before { content: "\e0f9"; }
+.i-languages::before { content: "\e0fe"; }
+.i-laptop::before { content: "\e1cd"; }
+.i-layers::before { content: "\e529"; }
+.i-layers-3::before { content: "\e529"; }
+.i-layout-grid::before { content: "\e0ff"; }
+.i-library::before { content: "\e100"; }
+.i-lightbulb::before { content: "\e1c2"; }
+.i-link-2::before { content: "\e103"; }
+.i-list::before { content: "\e106"; }
+.i-list-collapse::before { content: "\e59b"; }
+.i-list-filter::before { content: "\e460"; }
+.i-list-ordered::before { content: "\e1d1"; }
+.i-list-tree::before { content: "\e408"; }
+.i-loader-circle::before { content: "\e10a"; }
+.i-maximize-2::before { content: "\e113"; }
+.i-menu::before { content: "\e115"; }
+.i-message-circle-warning::before { content: "\e56a"; }
+.i-minimize-2::before { content: "\e11b"; }
+.i-minus::before { content: "\e11c"; }
+.i-monitor-down::before { content: "\e421"; }
+.i-newspaper::before { content: "\e348"; }
+.i-panel-left::before { content: "\e12a"; }
+.i-panel-left-close::before { content: "\e21c"; }
+.i-panels-top-left::before { content: "\e12c"; }
+.i-plus::before { content: "\e13d"; }
+.i-refresh-cw::before { content: "\e145"; }
+.i-rotate-ccw::before { content: "\e148"; }
+.i-rss::before { content: "\e14a"; }
+.i-scaling::before { content: "\e2ec"; }
+.i-scan-text::before { content: "\e538"; }
+.i-search::before { content: "\e151"; }
+.i-search-x::before { content: "\e4ad"; }
+.i-settings::before { content: "\e154"; }
+.i-settings-2::before { content: "\e245"; }
+.i-sliders-horizontal::before { content: "\e29a"; }
+.i-square-arrow-out-up-right::before { content: "\e5a4"; }
+.i-tag::before { content: "\e17f"; }
+.i-tags::before { content: "\e35c"; }
+.i-text::before { content: "\e185"; }
+.i-text-search::before { content: "\e5ad"; }
+.i-triangle-alert::before { content: "\e193"; }
+.i-type::before { content: "\e198"; }
+.i-wifi-off::before { content: "\e1af"; }
+.i-x::before { content: "\e1b2"; }

@@ -1,0 +1,8 @@
+{
+"sources":{"neurips":"NeurIPS","icml":"ICML","iclr":"ICLR","acl":"ACL","emnlp":"EMNLP","naacl":"NAACL","eacl":"EACL","cvpr":"CVPR","aaai":"AAAI","ijcai":"IJCAI","aamas":"AAMAS"},
+"topics":["智能体与协作","推理与规划","记忆与检索","训练与对齐","多模态与具身","评测与安全","效率与部署","模型与应用"],
+"years":["2026","2025"],
+"updated":"2026-12-20",
+"count":7994,
+"cited":7611
+}

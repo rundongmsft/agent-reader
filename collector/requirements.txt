@@ -1,0 +1,4 @@
+beautifulsoup4==4.15.0
+lxml==6.2.1
+pillow==13.0.0
+requests==2.34.2
