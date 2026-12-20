@@ -60,10 +60,15 @@ def validate_papers():
     cards = [c for year in papers["years"] for c in read(DATA / "papers" / (year + ".json"))]
     ids = validate_index(cards, papers)
     by_id = {card["uid"]: card for card in cards}
+    preview = set()
     for order in ("latest", "oldest", "citations"):
         page = papers["first"][order]
-        if len(validate_index(page, papers)) != min(24, len(cards)) or any(by_id.get(c["uid"]) != c for c in page):
+        page_ids = validate_index(page, papers)
+        if len(page_ids) != min(24, len(cards)) or any(by_id.get(c["uid"]) != c for c in page):
             raise ValueError(f"Inconsistent first page: {order}")
+        preview.update(page_ids)
+    if preview != papers["firstDetails"].keys():
+        raise ValueError("First page abstracts do not match the index")
     for field in ("source", "topic"):
         if papers[field + "Counts"] != Counter(c[field] for c in cards):
             raise ValueError(f"Inconsistent paper counts for {field}")
@@ -75,6 +80,8 @@ def validate_papers():
     details = set()
     for file in (DATA / "abstracts").glob("*.json"):
         for uid, paper in read(file).items():
+            if uid in preview and papers["firstDetails"][uid] != paper:
+                raise ValueError(f"Inconsistent first page abstract: {uid}")
             if file.stem != uid[:2] or not paper["abstract"] or not re.search("[一-鿿]", paper["translation"]):
                 raise ValueError(f"Missing bilingual abstract: {uid}")
             if not all(paper[key].startswith("https://") for key in ("url", "pdf")):

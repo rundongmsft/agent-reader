@@ -144,7 +144,7 @@ let paperLoad;
 async function loadPapers() {
   if (!paperLoad) {
     const years = catalog.papers.years;
-    paperLoad = Promise.all(years.map(year => read("papers/" + year + ".json"))).then(parts => {
+    paperLoad = Promise.all(years.map(year => read("papers/" + year + ".json", "low"))).then(parts => {
       catalog.papers.items = index(parts.flat(), true);
     }).catch(error => {
       paperLoad = null;
@@ -164,6 +164,8 @@ export async function collection(view) {
 }
 
 export async function details(item) {
+  const preview = item.paper && catalog.papers.firstDetails?.[item.uid];
+  if (preview) return { ...item, ...preview };
   const file = item.paper ? "abstracts/" + item.uid.slice(0, 2) : "posts/" + item.uid[0];
   const group = await read(file + ".json", "high");
   const detail = group[item.uid];

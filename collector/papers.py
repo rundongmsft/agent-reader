@@ -37,8 +37,8 @@ def load_snapshot(path):
         db.close()
 
 
-def first_pages(years):
-    """Make the first screen readable before both full search indexes arrive."""
+def first_pages(years, abstracts):
+    """Keep the first results and their abstracts readable while the search indexes load."""
     items = [card for year in sorted(years, reverse=True) for card in years[year]]
     ranks = {"Oral": 0, "Spotlight": 1}
 
@@ -47,12 +47,15 @@ def first_pages(years):
 
     ranked = sorted(items, key=lambda item: (ranks.get(item["track"], 2), -cited(item)))
     latest = sorted(ranked, key=lambda item: item["date"], reverse=True)
+    first = {
+        "latest": latest[:24],
+        "oldest": sorted(ranked, key=lambda item: item["date"])[:24],
+        "citations": sorted(latest, key=cited, reverse=True)[:24],
+    }
+    ids = {card["uid"] for page in first.values() for card in page}
     return {
-        "first": {
-            "latest": latest[:24],
-            "oldest": sorted(ranked, key=lambda item: item["date"])[:24],
-            "citations": sorted(latest, key=cited, reverse=True)[:24],
-        },
+        "first": first,
+        "firstDetails": {uid: abstracts[uid[:2]][uid] for uid in sorted(ids)},
         "sourceCounts": Counter(item["source"] for item in items),
         "topicCounts": Counter(item["topic"] for item in items),
         "tagCounts": Counter(tag for item in items for tag in item["tags"]),
@@ -101,7 +104,7 @@ def publish(docs):
     save_json(DATA / "papers.json", {
         "sources": VENUES, "topics": list(TOPICS), "years": sorted(years, reverse=True),
         "updated": updated, "count": len(ids), "cited": cited,
-        **first_pages(years),
+        **first_pages(years, abstracts),
     })
 
 
