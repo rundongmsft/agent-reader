@@ -21,6 +21,7 @@
   color: var(--ink);
   background: white;
   font-synthesis: none;
+  text-autospace: normal;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -258,15 +259,15 @@ kbd { font: 500 11px "DM Sans", sans-serif; }
 .no-cover.anthropic { background: #f5ece3; }
 .no-cover.openai { background: #e1f3ed; }
 .no-cover.qwen { background: #efebfc; }
-.card-info { padding: 16px 18px 18px; min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.card-info { container-type: inline-size; padding: 16px 18px 18px; min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .metadata, .card-bottom, .duration, .labels { display: flex; align-items: center; min-width: 0; }
-.metadata { position: relative; height: 21px; gap: 10px; color: var(--muted); font-size: 12.5px; }
+.metadata { position: relative; height: 21px; gap: 10px; margin-right: -7px; color: var(--muted); font-size: 12.5px; }
 .metadata .source-name { font-weight: 580; font-size: 13px; color: #3c465a; gap: 7px; }
 .metadata .source-name img { width: 17px; height: 17px; }
 .metadata .date { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .metadata .date::before { content: ""; width: 3px; height: 3px; background: #bac0cc; border-radius: 50%; }
 .read-check { --icon-size: 15px; color: #7386c7; }
-.save { --icon-size: 18px; color: #7e8798; margin: 0 -7px 0 auto; }
+.save { --icon-size: 18px; color: #7e8798; margin-left: auto; }
 .save:hover { color: var(--accent) !important; }
 .bookmark-filled {
   display: inline-block;
@@ -525,6 +526,26 @@ dialog::backdrop { background: #161d3259; backdrop-filter: blur(3px); }
   #navigation:has([data-view="papers"][aria-pressed="true"]) .nav-item {
     height: clamp(31px, 3.51vh, 39px);
   }
+}
+@media (min-width: 811px) and (max-width: 1320px) {
+  #navigation .org-type { display: none; }
+}
+@container (max-width: 385px) {
+  .metadata .org-type { display: none; }
+}
+@container (max-width: 344px) {
+  .metadata, .metadata .date { gap: 7px; }
+  .metadata:has(.read-check) .duration { display: none; }
+}
+@container (max-width: 308px) {
+  .metadata .duration { display: none; }
+  .labels .tag { display: none; }
+}
+@container (max-width: 280px) {
+  .metadata, .metadata .date { gap: 5px; font-size: 12px; }
+  .metadata .source-name { font-size: 12px; gap: 4px; }
+  .metadata .read-check { display: none; }
+  .track.Oral, .track.Spotlight { padding: 1px 3px; font-size: 11px; }
 }
 @media (max-width: 810px) {
   :root { --gutter: 20px; --sidebar: min(280px, 83vw); }

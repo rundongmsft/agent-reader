@@ -16,4 +16,4 @@ GitHub Actions 每天北京时间 07:17 计划运行一次，也可以在 Action
 
 在仓库根目录执行 `python -m http.server 8080 --directory site`，打开 `http://localhost:8080/`。
 
-更新桌面版整理好的论文快照时，执行 `python collector/papers.py <papers.sqlite3 的路径>`，然后用 `python collector/verify.py` 校验索引与正文。`site/` 包含所有公开网页文件，推送到 `main` 后由 GitHub Pages 发布。
+导入桌面版的双语论文库时，先用 `python -m pip install -r collector/requirements.txt` 安装依赖，再执行 `python collector/papers.py <papers.sqlite3 的路径>`。用 `python collector/verify.py` 校验索引与正文。`site/` 包含所有公开网页文件，推送到 `main` 后由 GitHub Pages 发布。

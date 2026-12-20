@@ -1,4 +1,4 @@
-import { byId, dateText, icon, notify, number } from "./format.js";
+import { byId, dateText, notify, number } from "./format.js";
 import { cards, catalog, collection, details, loadText, mark, onMarksChanged, preference, prefs, startLibrary } from "./library.js";
 import { drawList, filterItems, fitTags, message, navigation, views } from "./listing.js";
 import { readerTools, renderArticle, updateProgress } from "./reader.js";
@@ -78,6 +78,8 @@ function failed(error, ticket) {
 }
 
 function show(items, top) {
+  byId("sort").disabled = false;
+  document.querySelector(".toolbar").hidden = false;
   const result = filterItems(items, filters);
   visible = result.visible;
   drawList(items, result, filters);
@@ -88,8 +90,14 @@ function show(items, top) {
 async function draw(top = 0) {
   const ticket = ++task;
   leaveReader();
-  if (filters.view === "papers" && !catalog.papers.items) {
-    byId("heading").textContent = views.papers[0];
+  if (filters.view !== "blogs" && !catalog.papers.items) {
+    navigation([], filters);
+    byId("heading").textContent = views[filters.view][0];
+    byId("filters").hidden = true;
+    byId("sort").disabled = true;
+    document.querySelector(".toolbar").hidden = true;
+    query.placeholder = filters.view === "papers" ? "搜索中英文标题、作者或标签" : "搜索收藏的博客和论文";
+    byId("clear-query").hidden = !query.value;
     loading("正在打开论文索引");
   }
   try {
@@ -403,7 +411,6 @@ async function start() {
     await startLibrary();
     ready = true;
     query.disabled = false;
-    byId("sync-info").querySelector("span").textContent = "数据更新 " + dateText(catalog.blogs.updated);
     changeFont();
     onMarksChanged(refreshMarks);
     navigation(catalog.blogs.items, filters);

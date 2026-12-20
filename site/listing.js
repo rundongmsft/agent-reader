@@ -29,7 +29,7 @@ function compare(a, b, order) {
     const rank = { Oral: 0, Spotlight: 1 };
     return (rank[a.track] ?? 2) - (rank[b.track] ?? 2) || citationDiff;
   }
-  return a.source.localeCompare(b.source);
+  return (b.hn?.points ?? -1) - (a.hn?.points ?? -1) || a.source.localeCompare(b.source);
 }
 
 export function filterItems(items, filters) {
@@ -54,6 +54,8 @@ function navButton(type, key, label, count, active) {
 
 export function navigation(items, { view, source, topic }) {
   const counts = { blogs: catalog.blogs.count, papers: catalog.papers.count, favorites: favoriteCount() };
+  const date = view === "papers" ? catalog.papers.updated : catalog.blogs.updated;
+  byId("sync-info").querySelector("span").textContent = "数据更新 " + dateText(date);
   byId("views").innerHTML = Object.entries(views).map(([key, [label, mark]]) =>
     navButton("view", key, icon(mark) + label, counts[key], view === key)
   ).join("");
@@ -124,7 +126,9 @@ function tagMenu(items, { view, tag }) {
 
 function menu(name, choices, value) {
   byId(name).querySelector("span").textContent = choices[value];
-  byId(name + "-menu").innerHTML = Object.entries(choices).map(([id, label]) =>
+  const options = Object.entries(choices);
+  if (name === "year") options.reverse();
+  byId(name + "-menu").innerHTML = options.map(([id, label]) =>
     `<button data-${name}="${id}" aria-pressed="${value === id}">${label}${value === id ? icon("check") : ""}</button>`
   ).join("");
 }

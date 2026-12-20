@@ -98,7 +98,10 @@ export function onMarksChanged(callback) {
 
 function read(file) {
   if (requests.has(file)) return requests.get(file);
-  const request = fetch("data/" + file).then(response => {
+  const index = !file.includes("/");
+  const group = file.startsWith("posts/") ? catalog.blogs : catalog.papers;
+  const suffix = index ? "" : `?v=${group.updated}-${group.count}`;
+  const request = fetch("data/" + file + suffix, { cache: index ? "no-cache" : "default" }).then(response => {
     if (!response.ok) throw new Error(`${file} · ${response.status}`);
     return response.json();
   }).catch(error => {
@@ -160,6 +163,11 @@ export async function details(item) {
   const group = await read(file + ".json");
   const detail = group[item.uid];
   if (!detail) throw new Error("Missing detail " + item.uid);
+  // Bound memory on long reading sessions. The browser can still cache the files.
+  if (item.paper) {
+    const files = [...requests.keys()].filter(path => path.startsWith("abstracts/"));
+    if (files.length > 12) requests.delete(files[0]);
+  }
   return { ...item, ...detail };
 }
 

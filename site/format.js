@@ -23,7 +23,8 @@ export function sourceName(id, name) {
   if (!["openai", "anthropic", "microsoft", "google", "qwen"].includes(id)) {
     return `<span class="source-name conference">${icon("book-open-text")}${escape(name)}</span>`;
   }
-  return `<span class="source-name"><img alt="" src="assets/${id}.png">${escape(name)}</span>`;
+  const label = id === "microsoft" ? 'Microsoft<span class="org-type"> Research</span>' : escape(name);
+  return `<span class="source-name" title="${escape(name)}"><img alt="" src="assets/${id}.png"><span>${label}</span></span>`;
 }
 
 export function dateText(date, long = false) {
@@ -37,7 +38,7 @@ export function dateText(date, long = false) {
 export function heat(item, detailed = false) {
   if (item.paper) {
     if (item.citations == null) {
-      return '<span class="heat missing" title="暂无匹配的 OpenAlex 记录">被引 —</span>';
+      return `<span class="heat missing" title="暂无匹配的 OpenAlex 记录">${detailed ? "OpenAlex 暂无引用数据" : "被引 —"}</span>`;
     }
     const version = item.preprint ? "预印本被引" : "被引";
     const label = `${detailed ? "OpenAlex · " : ""}${version} ${number(item.citations)} 次`;
@@ -45,7 +46,7 @@ export function heat(item, detailed = false) {
       "heat citations", `OpenAlex 引用次数 · ${item.updated}`);
   }
   if (!item.hn) {
-    return '<span class="heat missing" title="暂无匹配的 Hacker News 讨论">HN —</span>';
+    return `<span class="heat missing" title="暂无匹配的 Hacker News 讨论">${detailed ? "Hacker News 暂无讨论数据" : "HN —"}</span>`;
   }
   const { id, points, comments, updated } = item.hn;
   const label = `<b>${detailed ? "Hacker News" : "HN"}</b> ${number(points)} 分 · ${number(comments)} 评论`;
