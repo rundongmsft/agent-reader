@@ -63,11 +63,14 @@ export function navigation(items, { view, source, topic }) {
     button.setAttribute("aria-pressed", String(button.dataset.view === view))
   );
   byId("source-label").textContent = { blogs: "博客来源", papers: "收录会议", favorites: "收藏来源" }[view];
-  const publishers = new Map();
-  const topics = new Map();
-  for (const item of items) {
-    publishers.set(item.source, (publishers.get(item.source) || 0) + 1);
-    topics.set(item.topic, (topics.get(item.topic) || 0) + 1);
+  const countsFromIndex = view === "papers" && catalog.papers.sourceCounts;
+  const publishers = new Map(Object.entries(countsFromIndex || {}));
+  const topics = new Map(Object.entries(countsFromIndex ? catalog.papers.topicCounts : {}));
+  if (!countsFromIndex) {
+    for (const item of items) {
+      publishers.set(item.source, (publishers.get(item.source) || 0) + 1);
+      topics.set(item.topic, (topics.get(item.topic) || 0) + 1);
+    }
   }
   const sources = { ...catalog.blogs.sources, ...catalog.papers.sources };
   const groups = view === "favorites" ? [...new Set([...catalog.blogs.topics, ...catalog.papers.topics])] : catalog[view].topics;
@@ -108,10 +111,12 @@ export function fitTags() {
   }
 }
 
-function tagMenu(items, { view, tag }) {
-  const counts = new Map();
-  for (const item of items) {
-    for (const name of item.tags) counts.set(name, (counts.get(name) || 0) + 1);
+function tagMenu(items, { view, tag }, preview) {
+  const counts = new Map(Object.entries(preview ? catalog.papers.tagCounts : {}));
+  if (!preview) {
+    for (const item of items) {
+      for (const name of item.tags) counts.set(name, (counts.get(name) || 0) + 1);
+    }
   }
   const sorted = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
   const preferred = view === "papers" ? papersFirst.filter(name => counts.has(name)) : [];
@@ -133,14 +138,14 @@ function menu(name, choices, value) {
   ).join("");
 }
 
-function toolbar(items, base, filters) {
+function toolbar(items, base, filters, preview) {
   const { view, year, order, unread } = filters;
   byId("unread").checked = unread;
   byId("query").placeholder = view === "papers" ? "搜索中英文标题、作者或标签" : "搜索标题、标签或正文";
   if (view === "favorites") byId("query").placeholder = "搜索收藏的博客和论文";
   byId("clear-query").hidden = !byId("query").value;
   menu("sort", sorts[view], order);
-  const years = [...new Set(items.map(item => item.date.slice(0, 4)))].sort().reverse();
+  const years = view === "papers" ? catalog.papers.years : [...new Set(items.map(item => item.date.slice(0, 4)))].sort().reverse();
   byId("year-host").hidden = years.length < 2 && !year;
   const options = { "": "全部年份" };
   for (const key of years) options[key] = key + " 年";
@@ -149,7 +154,7 @@ function toolbar(items, base, filters) {
   document.querySelectorAll("[data-layout]").forEach(button =>
     button.setAttribute("aria-pressed", String(button.dataset.layout === prefs[view]))
   );
-  tagMenu(base, filters);
+  tagMenu(base, filters, preview);
 }
 
 function renderCard(item, layout) {
@@ -210,22 +215,23 @@ export function message(title, mark, action = "") {
   byId("empty").innerHTML = `${icon(mark)}<h2>${escape(title)}</h2>${action}`;
 }
 
-export function drawList(items, result, filters) {
+export function drawList(items, result, filters, preview = false) {
   const { base, visible } = result;
+  const total = preview ? catalog.papers.count : visible.length;
   const { view, source, topic } = filters;
   const sources = { ...catalog.blogs.sources, ...catalog.papers.sources };
   const heading = view === "favorites" ? views[view][0] : sources[source] || topic || views[view][0];
   byId("heading").textContent = heading;
-  byId("total").textContent = number(visible.length) + " 篇";
+  byId("total").textContent = number(total) + " 篇";
   document.title = heading + " · Agent 文库";
   const extra = [sources[source], topic].filter(x => x && x !== heading);
   byId("filters").hidden = !extra.length;
   byId("filters").innerHTML = extra.map(label => `<button class="plain" data-remove="${label === topic ? "topic" : "source"}">
     ${escape(label)}${icon("x")}</button>`).join("");
   navigation(items, filters);
-  toolbar(items, base, filters);
+  toolbar(items, base, filters, preview);
   byId("empty").hidden = true;
-  const totalPages = Math.ceil(visible.length / pageSize);
+  const totalPages = Math.ceil(total / pageSize);
   filters.page = Math.max(1, Math.min(filters.page, totalPages));
   if (!visible.length) {
     if (view === "favorites" && !items.length) {

@@ -1,6 +1,7 @@
 """Check that the public indexes, assets and reading files form a consistent snapshot."""
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 
@@ -58,6 +59,16 @@ def validate_papers():
     papers = read(DATA / "papers.json")
     cards = [c for year in papers["years"] for c in read(DATA / "papers" / (year + ".json"))]
     ids = validate_index(cards, papers)
+    by_id = {card["uid"]: card for card in cards}
+    for order in ("latest", "oldest", "citations"):
+        page = papers["first"][order]
+        if len(validate_index(page, papers)) != min(24, len(cards)) or any(by_id.get(c["uid"]) != c for c in page):
+            raise ValueError(f"Inconsistent first page: {order}")
+    for field in ("source", "topic"):
+        if papers[field + "Counts"] != Counter(c[field] for c in cards):
+            raise ValueError(f"Inconsistent paper counts for {field}")
+    if papers["tagCounts"] != Counter(tag for c in cards for tag in c["tags"]):
+        raise ValueError("Inconsistent paper tag counts")
     cited = [c for c in cards if c["citations"] is not None]
     if len(cited) != papers["cited"] or not all(re.fullmatch(r"W\d+", c["work"]) for c in cited):
         raise ValueError("Inconsistent citation data")

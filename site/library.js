@@ -96,12 +96,12 @@ export function onMarksChanged(callback) {
   });
 }
 
-function read(file) {
+function read(file, priority = "auto") {
   if (requests.has(file)) return requests.get(file);
   const index = !file.includes("/");
   const group = file.startsWith("posts/") ? catalog.blogs : catalog.papers;
   const suffix = index ? "" : `?v=${group.updated}-${group.count}`;
-  const request = fetch("data/" + file + suffix, { cache: index ? "no-cache" : "default" }).then(response => {
+  const request = fetch("data/" + file + suffix, { cache: index ? "no-cache" : "default", priority }).then(response => {
     if (!response.ok) throw new Error(`${file} · ${response.status}`);
     return response.json();
   }).catch(error => {
@@ -114,7 +114,9 @@ function read(file) {
 
 function index(items, paper) {
   const library = paper ? catalog.papers : catalog.blogs;
-  for (const item of items) {
+  return items.map(item => {
+    // A first-page item may already have been saved or opened while the full index loaded.
+    if (cards.has(item.uid)) return cards.get(item.uid);
     item.paper = paper;
     item.updated = library.updated;
     item.name = library.sources[item.source];
@@ -122,8 +124,8 @@ function index(items, paper) {
                    item.topic, ...item.tags, item.excerpt].join("\n").toLowerCase();
     applyMark(item);
     cards.set(item.uid, item);
-  }
-  return items;
+    return item;
+  });
 }
 
 export async function startLibrary() {
@@ -131,8 +133,11 @@ export async function startLibrary() {
   const [blogs, papers] = await Promise.all([read("blogs.json"), read("papers.json")]);
   catalog.blogs = blogs;
   catalog.papers = papers;
-  index(blogs.items, false);
+  blogs.items = index(blogs.items, false);
   blogs.count = blogs.items.length;
+  for (const order of Object.keys(papers.first || {})) {
+    papers.first[order] = index(papers.first[order], true);
+  }
 }
 
 let paperLoad;
@@ -160,7 +165,7 @@ export async function collection(view) {
 
 export async function details(item) {
   const file = item.paper ? "abstracts/" + item.uid.slice(0, 2) : "posts/" + item.uid[0];
-  const group = await read(file + ".json");
+  const group = await read(file + ".json", "high");
   const detail = group[item.uid];
   if (!detail) throw new Error("Missing detail " + item.uid);
   // Bound memory on long reading sessions. The browser can still cache the files.
@@ -177,7 +182,7 @@ export function loadText() {
   if (!fullText) {
     const groups = new Set(catalog.blogs.items.map(item => item.uid[0]));
     fullText = Promise.all([...groups].map(async prefix => {
-      const posts = await read("posts/" + prefix + ".json");
+      const posts = await read("posts/" + prefix + ".json", "low");
       for (const [uid, doc] of Object.entries(posts)) {
         const item = cards.get(uid);
         if (!item) continue;

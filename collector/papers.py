@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from catalogue import DATA, save_json
@@ -35,6 +35,28 @@ def load_snapshot(path):
             yield doc
     finally:
         db.close()
+
+
+def first_pages(years):
+    """Make the first screen readable before both full search indexes arrive."""
+    items = [card for year in sorted(years, reverse=True) for card in years[year]]
+    ranks = {"Oral": 0, "Spotlight": 1}
+
+    def cited(item):
+        return item["citations"] if item["citations"] is not None else -1
+
+    ranked = sorted(items, key=lambda item: (ranks.get(item["track"], 2), -cited(item)))
+    latest = sorted(ranked, key=lambda item: item["date"], reverse=True)
+    return {
+        "first": {
+            "latest": latest[:24],
+            "oldest": sorted(ranked, key=lambda item: item["date"])[:24],
+            "citations": sorted(latest, key=cited, reverse=True)[:24],
+        },
+        "sourceCounts": Counter(item["source"] for item in items),
+        "topicCounts": Counter(item["topic"] for item in items),
+        "tagCounts": Counter(tag for item in items for tag in item["tags"]),
+    }
 
 
 def publish(docs):
@@ -79,6 +101,7 @@ def publish(docs):
     save_json(DATA / "papers.json", {
         "sources": VENUES, "topics": list(TOPICS), "years": sorted(years, reverse=True),
         "updated": updated, "count": len(ids), "cited": cited,
+        **first_pages(years),
     })
 
 

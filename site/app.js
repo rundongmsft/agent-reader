@@ -77,19 +77,51 @@ function failed(error, ticket) {
     '<button class="plain" data-retry>重新加载</button><button class="plain" data-view="blogs">返回首页</button>');
 }
 
-function show(items, top) {
+function show(items, top, preview = false) {
   byId("sort").disabled = false;
   document.querySelector(".toolbar").hidden = false;
   const result = filterItems(items, filters);
   visible = result.visible;
-  drawList(items, result, filters);
+  drawList(items, result, filters, preview);
   library.scrollTop = top;
   history.replaceState({ top }, "", listPath());
+}
+
+function firstPage() {
+  const { view, order, page, query, source, topic, tag, unread, year } = filters;
+  if (view !== "papers" || catalog.papers.items || page !== 1 || query || source || topic || tag || unread || year) return null;
+  return Object.hasOwn(catalog.papers.first || {}, order) ? catalog.papers.first[order] : null;
+}
+
+async function expandPapers(preview, ticket, order) {
+  try {
+    const all = await collection("papers");
+    if (task !== ticket && sequence !== preview) return;
+    const sorted = filterItems(all, { ...initial("papers"), order }).visible;
+    if (task === ticket) {
+      items = all;
+      visible = sorted;
+    }
+    // Opening a paper while the index is downloading must preserve the reading order.
+    if (sequence === preview) {
+      sequence = sorted;
+      if (article) readerButtons(cards.get(article.uid));
+    }
+  } catch {
+    if (ticket === task) notify("完整论文索引暂时无法加载，筛选时将重试");
+  }
 }
 
 async function draw(top = 0) {
   const ticket = ++task;
   leaveReader();
+  const first = firstPage();
+  if (first) {
+    items = first;
+    show(first, top, true);
+    expandPapers(visible, ticket, filters.order);
+    return;
+  }
   if (filters.view !== "blogs" && !catalog.papers.items) {
     navigation([], filters);
     byId("heading").textContent = views[filters.view][0];
@@ -149,11 +181,15 @@ function select(type, value, sidebar) {
   draw();
 }
 
-function displayArticle(position) {
-  const card = cards.get(article.uid);
+function readerButtons(card) {
   const index = sequence.indexOf(card);
   byId("previous").disabled = index <= 0;
   byId("next").disabled = index < 0 || index >= sequence.length - 1;
+}
+
+function displayArticle(position) {
+  const card = cards.get(article.uid);
+  readerButtons(card);
   byId("reader").hidden = false;
   library.hidden = true;
   renderArticle(article, card, prefs.lang, position);
@@ -184,9 +220,17 @@ async function openArticle(id, paper, fromList) {
     }
     if (!sequence.includes(item)) {
       filters = initial(paper ? "papers" : "blogs");
-      items = await collection(filters.view);
-      if (ticket !== task) return;
-      sequence = filterItems(items, filters).visible;
+      const preview = paper && !catalog.papers.items && Object.entries(catalog.papers.first || {})
+        .find(([, papers]) => papers.includes(item));
+      if (preview) {
+        filters.order = preview[0];
+        items = sequence = preview[1];
+        expandPapers(sequence, ticket, filters.order);
+      } else {
+        items = await collection(filters.view);
+        if (ticket !== task) return;
+        sequence = filterItems(items, filters).visible;
+      }
     }
     const doc = await details(item);
     if (ticket !== task) return;
